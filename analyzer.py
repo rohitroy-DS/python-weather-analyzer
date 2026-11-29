@@ -1,5 +1,5 @@
 import csv
-
+import matplotlib.pyplot as plt
 
 def load_data(path):
     """Read the weather CSV and return (records, skipped).
@@ -74,9 +74,37 @@ def write_report(summary, skipped):
         f.write("\n".join(lines))
     print("report.txt written")
 
+def days_above(records, threshold):
+    """Return the number of days with max_temp_c above threshold."""
+    return sum(1 for r in records if r["max_temp_c"] > threshold)
+
+
+def print_rainfall_chart(records):
+    """Print a text bar chart of daily rainfall ('#' per 2 mm)."""
+    for r in records:
+        bars = "#" * int(r["rainfall_mm"] // 2)
+        print(f"{r['date']} | {bars} {r['rainfall_mm']:.1f} mm")
+
+def plot_rainfall_chart(records):
+    """Save a bar chart of daily rainfall as rainfall_chart.png."""
+    dates = [r["date"][5:] for r in records]
+    rain = [r["rainfall_mm"] for r in records]
+    plt.figure(figsize=(12, 4))
+    plt.bar(dates, rain)
+    plt.title("Daily Rainfall — Kathmandu, Sep-Oct 2026")
+    plt.xlabel("Date")
+    plt.ylabel("Rainfall (mm)")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig("rainfall_chart.png")
+    print("rainfall_chart.png saved")
+
 
 if __name__ == "__main__":
     records, skipped = load_data("kathmandu_weather_sample.csv")
     print(f"loaded {len(records)} rows")
     summary = summarize(records)
     write_report(summary, skipped)
+    print(f"days above 30 C: {days_above(records, 30)}")
+    print_rainfall_chart(records)
+    plot_rainfall_chart(records)
