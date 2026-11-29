@@ -1,0 +1,13 @@
+Kathmandu Weather Report
+Sep-Oct 2026 (45 days of sample data)
+
+Hottest day: 2026-09-11 (30.9 C)
+Coldest day: 2026-10-11 (14.1 C)
+Average max temperature: 28.5 C
+Average min temperature: 19.0 C
+Total rainfall: 191.7 mm
+Rainiest day: 2026-09-06 (36.5 mm)
+Average humidity: 75.4%
+Days with max temp >= 28 C: 27
+
+Skipped 3 incomplete rows.

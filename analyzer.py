@@ -28,7 +28,55 @@ def load_data(path):
     return records, skipped
 
 
+def summarize(records):
+    """Compute the findings and return them as a dict."""
+    hottest = max(records, key=lambda r: r["max_temp_c"])
+    coldest = min(records, key=lambda r: r["min_temp_c"])
+    avg_max = sum(r["max_temp_c"] for r in records) / len(records)
+    avg_min = sum(r["min_temp_c"] for r in records) / len(records)
+    total_rain = sum(r["rainfall_mm"] for r in records)
+    rainiest = max(records, key=lambda r: r["rainfall_mm"])
+    avg_humidity = sum(r["humidity_pct"] for r in records) / len(records)
+    hot_days = sum(1 for r in records if r["max_temp_c"] >= 28)
+    return {
+        "hottest_day": hottest["date"],
+        "hottest_temp": hottest["max_temp_c"],
+        "coldest_day": coldest["date"],
+        "coldest_temp": coldest["min_temp_c"],
+        "avg_max": avg_max,
+        "avg_min": avg_min,
+        "total_rainfall": total_rain,
+        "rainiest_day": rainiest["date"],
+        "rainiest_rainfall": rainiest["rainfall_mm"],
+        "avg_humidity": avg_humidity,
+        "hot_days": hot_days,
+    }
+
+
+def write_report(summary, skipped):
+    """Write the findings to report.txt, rounded to 1 decimal."""
+    lines = [
+        "Kathmandu Weather Report",
+        "Sep-Oct 2026 (45 days of sample data)",
+        "",
+        f"Hottest day: {summary['hottest_day']} ({summary['hottest_temp']:.1f} C)",
+        f"Coldest day: {summary['coldest_day']} ({summary['coldest_temp']:.1f} C)",
+        f"Average max temperature: {summary['avg_max']:.1f} C",
+        f"Average min temperature: {summary['avg_min']:.1f} C",
+        f"Total rainfall: {summary['total_rainfall']:.1f} mm",
+        f"Rainiest day: {summary['rainiest_day']} ({summary['rainiest_rainfall']:.1f} mm)",
+        f"Average humidity: {summary['avg_humidity']:.1f}%",
+        f"Days with max temp >= 28 C: {summary['hot_days']}",
+        "",
+        f"Skipped {skipped} incomplete rows.",
+    ]
+    with open("report.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    print("report.txt written")
+
+
 if __name__ == "__main__":
     records, skipped = load_data("kathmandu_weather_sample.csv")
     print(f"loaded {len(records)} rows")
-    print(records[0])
+    summary = summarize(records)
+    write_report(summary, skipped)
